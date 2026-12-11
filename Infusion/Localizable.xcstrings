@@ -1,0 +1,606 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "(24 h)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(24 h)"
+          }
+        }
+      }
+    },
+    "(next day)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(le lendemain)"
+          }
+        }
+      }
+    },
+    "A click on the cup keeps the Mac awake": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un clic sur la tasse garde le Mac éveillé"
+          }
+        }
+      }
+    },
+    "A tiny movement, out and straight back, so Teams, Slack or a remote session don't mark you as away.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mouvement minuscule, aller-retour, pour que Teams, Slack ou une session à distance ne vous indiquent pas comme absent."
+          }
+        }
+      }
+    },
+    "About Infusion": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos d'Infusion"
+          }
+        }
+      }
+    },
+    "Add a Time Range": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une plage horaire"
+          }
+        }
+      }
+    },
+    "Allow…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser…"
+          }
+        }
+      }
+    },
+    "Check that the pointer moves:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier que le pointeur bouge :"
+          }
+        }
+      }
+    },
+    "Click the cup in the menu bar to turn Infusion on or off. Right-click it (or Control-click) for durations, mouse movement and the schedule.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur la tasse dans la barre des menus pour activer ou désactiver Infusion. Clic droit (ou Contrôle-clic) pour les durées, le mouvement de souris et la programmation."
+          }
+        }
+      }
+    },
+    "Click to turn on or off, right-click for more options.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clic pour activer ou désactiver, clic droit pour plus d'options."
+          }
+        }
+      }
+    },
+    "Delete this range": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette plage"
+          }
+        }
+      }
+    },
+    "Distance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amplitude"
+          }
+        }
+      }
+    },
+    "Every Day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les jours"
+          }
+        }
+      }
+    },
+    "Follow Schedule": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivre la programmation"
+          }
+        }
+      }
+    },
+    "From": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Général"
+          }
+        }
+      }
+    },
+    "If you turn Infusion off during a range, it stays off until the next one. If you turn it on yourself, it stays on after the range ends.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si vous désactivez Infusion pendant une plage, elle reste désactivée jusqu'à la suivante. Si vous l'activez vous-même, elle reste active après la fin de la plage."
+          }
+        }
+      }
+    },
+    "Indefinitely": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indéfiniment"
+          }
+        }
+      }
+    },
+    "Infusion Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages d'Infusion"
+          }
+        }
+      }
+    },
+    "Infusion is allowed to move the pointer.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infusion est autorisée à bouger le pointeur."
+          }
+        }
+      }
+    },
+    "Infusion is off": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infusion est inactive"
+          }
+        }
+      }
+    },
+    "Infusion is on": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infusion est active"
+          }
+        }
+      }
+    },
+    "Infusion is on (paused while the screen is locked)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infusion est active (en pause, écran verrouillé)"
+          }
+        }
+      }
+    },
+    "Infusion is on (schedule)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infusion est active (programmation)"
+          }
+        }
+      }
+    },
+    "Infusion is on until %@ (schedule)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infusion est active jusqu'à %@ (programmation)"
+          }
+        }
+      }
+    },
+    "Infusion is on — %@ left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infusion est active — encore %@"
+          }
+        }
+      }
+    },
+    "Infusion needs permission to move the pointer: Privacy & Security › System & App Protection Override (macOS 27.3 or later) or Accessibility (earlier versions).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infusion a besoin d'une autorisation pour bouger le pointeur : Confidentialité et sécurité › Ignorer les protections du système et des apps (macOS 27.3 et plus) ou Accessibilité (versions antérieures)."
+          }
+        }
+      }
+    },
+    "Infusion turns on when a range starts and off when it ends.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infusion s'active au début d'une plage et se désactive à la fin."
+          }
+        }
+      }
+    },
+    "Keeps your Mac awake, moves the mouse and follows your schedule.\n\nBased on Caffeine by Tomas Franzén and IntelliScape Solutions, released under the MIT License.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde votre Mac éveillé, bouge la souris et suit vos horaires.\n\nBasée sur Caffeine de Tomas Franzén et IntelliScape Solutions, publiée sous licence MIT."
+          }
+        }
+      }
+    },
+    "Let the display turn off": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laisser l'écran s'éteindre"
+          }
+        }
+      }
+    },
+    "Mouse": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Souris"
+          }
+        }
+      }
+    },
+    "Move it after": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La bouger après"
+          }
+        }
+      }
+    },
+    "Move the Mouse": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouger la souris"
+          }
+        }
+      }
+    },
+    "Move the Mouse (permission needed)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouger la souris (autorisation requise)"
+          }
+        }
+      }
+    },
+    "Move the mouse while Infusion is on": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouger la souris quand Infusion est active"
+          }
+        }
+      }
+    },
+    "Next scheduled range: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochaine plage : %@"
+          }
+        }
+      }
+    },
+    "No scheduled range this week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune plage prévue cette semaine"
+          }
+        }
+      }
+    },
+    "No time range yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune plage horaire pour l'instant."
+          }
+        }
+      }
+    },
+    "Only when I'm away": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seulement quand je suis absent"
+          }
+        }
+      }
+    },
+    "Open Infusion at login": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Infusion à l'ouverture de session"
+          }
+        }
+      }
+    },
+    "Open Login Items…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Ouverture…"
+          }
+        }
+      }
+    },
+    "Permission": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisation"
+          }
+        }
+      }
+    },
+    "Quick choices": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choix rapides"
+          }
+        }
+      }
+    },
+    "Quit Infusion": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter Infusion"
+          }
+        }
+      }
+    },
+    "Schedule": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programmation"
+          }
+        }
+      }
+    },
+    "Scheduled range in progress until %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plage en cours jusqu'à %@"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages…"
+          }
+        }
+      }
+    },
+    "Test": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester"
+          }
+        }
+      }
+    },
+    "The Mac stays awake but the screen can go dark.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Mac reste éveillé mais l'écran peut s'éteindre."
+          }
+        }
+      }
+    },
+    "Time Ranges": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plages horaires"
+          }
+        }
+      }
+    },
+    "Turn Infusion on automatically": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer Infusion automatiquement"
+          }
+        }
+      }
+    },
+    "Turn Infusion on when it opens": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer Infusion dès son ouverture"
+          }
+        }
+      }
+    },
+    "Turn Off": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver"
+          }
+        }
+      }
+    },
+    "Turn On": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer"
+          }
+        }
+      }
+    },
+    "Turn On For": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer pendant"
+          }
+        }
+      }
+    },
+    "Waits until the mouse and keyboard have been idle for the chosen time, so it never gets in your way.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attend que la souris et le clavier soient inactifs pendant la durée choisie, pour ne jamais vous gêner."
+          }
+        }
+      }
+    },
+    "Weekdays": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En semaine"
+          }
+        }
+      }
+    },
+    "Weekend": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week-end"
+          }
+        }
+      }
+    },
+    "macOS is waiting for your approval in Login Items.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS attend votre accord dans Ouverture."
+          }
+        }
+      }
+    },
+    "to": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
