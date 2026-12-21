@@ -31,17 +31,20 @@ final class InfusionController: NSObject, ObservableObject {
     private var heartbeatTimer: Timer?
     private var expiryTimer: Timer?
     private var scheduleTimer: Timer?
-    private var wasInsideSchedule = false
+    private var scheduleTracker = ScheduleTracker()
+    private var knownRanges: [ScheduleRange] = []
     private var cancellables = Set<AnyCancellable>()
 
     private var sessionIsActive = true
     private var screenIsLocked = false
     private var screensaverIsRunning = false
+    private var displayIsAsleep = false
 
     // MARK: - Lifecycle
 
     func start() {
         observeSystem()
+        knownRanges = prefs.scheduleRanges
 
         prefs.objectWillChange
             .receive(on: DispatchQueue.main) // values are set once the change has been delivered
@@ -113,7 +116,7 @@ final class InfusionController: NSObject, ObservableObject {
     // MARK: - Engines
 
     private func startEngines() {
-        sleepPreventer.start(allowDisplaySleep: prefs.allowDisplaySleep)
+        updateSleepPreventer()
         heartbeatTimer?.invalidate()
         let timer = Timer(timeInterval: 10, target: self, selector: #selector(heartbeat), userInfo: nil, repeats: true)
         timer.tolerance = 1
@@ -130,8 +133,17 @@ final class InfusionController: NSObject, ObservableObject {
     }
 
     @objc private func heartbeat() {
-        guard isActive, !isSuspended else { return }
-        sleepPreventer.declareUserActivity()
+        guard isActive else { return }
+        updateSleepPreventer() // tries again if macOS refused the assertion earlier
+        if !isSuspended {
+            sleepPreventer.declareUserActivity()
+        }
+    }
+
+    /// While suspended the Mac stays awake, but the display is free to turn off.
+    private func updateSleepPreventer() {
+        guard isActive else { return }
+        sleepPreventer.start(allowDisplaySleep: prefs.allowDisplaySleep || isSuspended)
     }
 
     private func updateJiggler() {
@@ -147,9 +159,7 @@ final class InfusionController: NSObject, ObservableObject {
     }
 
     private func preferencesDidChange() {
-        if isActive {
-            sleepPreventer.start(allowDisplaySleep: prefs.allowDisplaySleep)
-        }
+        updateSleepPreventer()
         updateJiggler()
         evaluateSchedule()
     }
@@ -160,22 +170,39 @@ final class InfusionController: NSObject, ObservableObject {
         evaluateSchedule()
     }
 
-    /// Acts only on transitions: entering a range turns Infusion on, leaving it
+    /// Acts only on transitions: a range that starts turns Infusion on, leaving it
     /// turns Infusion off if the schedule was what turned it on. Turning Infusion off
     /// by hand inside a range therefore sticks until the next range.
     @objc func evaluateSchedule() {
-        let inside = prefs.scheduleEnabled && prefs.scheduleRanges.activeInterval(at: Date()) != nil
-        if inside && !wasInsideSchedule {
-            if !isActive || source == .timer {
-                activate(until: nil, source: .schedule)
-            }
-        } else if !inside && wasInsideSchedule {
+        let now = Date()
+        let edited = prefs.scheduleRanges != knownRanges
+        knownRanges = prefs.scheduleRanges
+        let start = prefs.scheduleEnabled ? prefs.scheduleRanges.currentOccurrence(at: now)?.start : nil
+
+        switch scheduleTracker.update(start: start, rangesWereEdited: edited) {
+        case .started:
+            scheduledRangeStarted(at: now)
+        case .ended:
             if isActive && source == .schedule {
                 deactivate()
             }
+        case .none:
+            break
         }
-        wasInsideSchedule = inside
-        objectWillChange.send() // refreshes remaining-time texts
+        if isActive || prefs.scheduleEnabled {
+            objectWillChange.send() // refreshes remaining-time texts
+        }
+    }
+
+    /// A running timer is only replaced when the range lasts longer than it does.
+    private func scheduledRangeStarted(at now: Date) {
+        if isActive {
+            guard source == .timer, let expiryDate,
+                  let end = prefs.scheduleRanges.activeInterval(at: now)?.end,
+                  end > expiryDate
+            else { return }
+        }
+        activate(until: nil, source: .schedule)
     }
 
     // MARK: - Descriptions for the menu and Settings
@@ -183,7 +210,7 @@ final class InfusionController: NSObject, ObservableObject {
     var statusDescription: String {
         guard isActive else { return String(localized: "Infusion is off") }
         if isSuspended {
-            return String(localized: "Infusion is on (paused while the screen is locked)")
+            return String(localized: "Infusion is on (mouse and display paused)")
         }
         switch source {
         case .timer:
@@ -227,13 +254,16 @@ final class InfusionController: NSObject, ObservableObject {
         let workspace = NSWorkspace.shared.notificationCenter
         workspace.addObserver(self, selector: #selector(sessionDidResignActive), name: NSWorkspace.sessionDidResignActiveNotification, object: nil)
         workspace.addObserver(self, selector: #selector(sessionDidBecomeActive), name: NSWorkspace.sessionDidBecomeActiveNotification, object: nil)
+        workspace.addObserver(self, selector: #selector(displayDidSleep), name: NSWorkspace.screensDidSleepNotification, object: nil)
+        workspace.addObserver(self, selector: #selector(displayDidWake), name: NSWorkspace.screensDidWakeNotification, object: nil)
         workspace.addObserver(self, selector: #selector(evaluateSchedule), name: NSWorkspace.didWakeNotification, object: nil)
 
+        // Delivered at once: by default macOS may hold these back for an app in the background.
         let distributed = DistributedNotificationCenter.default()
-        distributed.addObserver(self, selector: #selector(screenLocked), name: Notification.Name("com.apple.screenIsLocked"), object: nil)
-        distributed.addObserver(self, selector: #selector(screenUnlocked), name: Notification.Name("com.apple.screenIsUnlocked"), object: nil)
-        distributed.addObserver(self, selector: #selector(screensaverStarted), name: Notification.Name("com.apple.screensaver.didstart"), object: nil)
-        distributed.addObserver(self, selector: #selector(screensaverStopped), name: Notification.Name("com.apple.screensaver.didstop"), object: nil)
+        distributed.addObserver(self, selector: #selector(screenLocked), name: Notification.Name("com.apple.screenIsLocked"), object: nil, suspensionBehavior: .deliverImmediately)
+        distributed.addObserver(self, selector: #selector(screenUnlocked), name: Notification.Name("com.apple.screenIsUnlocked"), object: nil, suspensionBehavior: .deliverImmediately)
+        distributed.addObserver(self, selector: #selector(screensaverStarted), name: Notification.Name("com.apple.screensaver.didstart"), object: nil, suspensionBehavior: .deliverImmediately)
+        distributed.addObserver(self, selector: #selector(screensaverStopped), name: Notification.Name("com.apple.screensaver.didstop"), object: nil, suspensionBehavior: .deliverImmediately)
 
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(evaluateSchedule), name: .NSSystemClockDidChange, object: nil)
@@ -247,11 +277,15 @@ final class InfusionController: NSObject, ObservableObject {
     @objc private func screenUnlocked() { screenIsLocked = false; updateSuspension() }
     @objc private func screensaverStarted() { screensaverIsRunning = true; updateSuspension() }
     @objc private func screensaverStopped() { screensaverIsRunning = false; updateSuspension() }
+    @objc private func displayDidSleep() { displayIsAsleep = true; updateSuspension() }
+    @objc private func displayDidWake() { displayIsAsleep = false; updateSuspension() }
 
-    /// Like Caffeine: don't fight the screen saver, the lock screen or another user's session.
+    /// Like Caffeine: don't fight the screen saver, the lock screen, another user's
+    /// session or a display that was turned off by hand.
     private func updateSuspension() {
-        isSuspended = !sessionIsActive || screenIsLocked || screensaverIsRunning
+        isSuspended = !sessionIsActive || screenIsLocked || screensaverIsRunning || displayIsAsleep
         jiggler.isPaused = isSuspended
+        updateSleepPreventer()
     }
 
     /// Lets scripts and other apps know (same idea as Caffeine's notifications).

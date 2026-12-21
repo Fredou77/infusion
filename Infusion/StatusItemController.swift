@@ -63,6 +63,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         }
         tooltip += "\n" + String(localized: "Click to turn on or off, right-click for more options.")
         button.toolTip = tooltip
+        button.setAccessibilityLabel(controller.statusDescription)
     }
 
     @objc private func buttonClicked(_ sender: NSStatusBarButton) {

@@ -1,0 +1,21 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+    paths: [Infusion/**, Infusion.xcodeproj/**, Tests/**, Package.swift, .github/workflows/ci.yml]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: swift test
+      - name: Build the app
+        run: xcodebuild -project Infusion.xcodeproj -scheme Infusion -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build

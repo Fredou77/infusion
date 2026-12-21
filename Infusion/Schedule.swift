@@ -61,6 +61,13 @@ extension Array where Element == ScheduleRange {
         mergedIntervals(around: date, calendar: calendar).first { $0.start <= date && date < $0.end }
     }
 
+    /// The occurrence containing `date` that started last, without merging.
+    func currentOccurrence(at date: Date, calendar: Calendar = .current) -> DateInterval? {
+        flatMap { $0.occurrences(around: date, calendar: calendar) }
+            .filter { $0.start <= date && date < $0.end }
+            .max { $0.start < $1.start }
+    }
+
     /// The start of the next range after `date`, within a week.
     func nextStart(after date: Date, calendar: Calendar = .current) -> Date? {
         mergedIntervals(around: date, calendar: calendar).first { $0.start > date }?.start

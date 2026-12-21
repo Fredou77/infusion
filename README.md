@@ -25,13 +25,14 @@ Infusion est une app de barre des menus pour macOS 13 et plus, réécrite en Swi
 - Au début d'une plage, Infusion s'active ; à la fin, elle se désactive si c'est la plage qui l'avait activée.
 - Si vous la désactivez pendant une plage, elle reste désactivée jusqu'à la plage suivante.
 - Si vous l'activez vous-même, elle reste active après la fin de la plage.
+- Une minuterie en cours n'est remplacée par une plage que si la plage se termine plus tard.
 - Une plage dont la fin est avant le début se termine le lendemain ; début = fin signifie 24 h.
 
 ## Fonctionnement
 
 - Éveil : assertion IOKit `PreventUserIdleDisplaySleep` (ou `PreventUserIdleSystemSleep` si l'écran peut s'éteindre) et `IOPMAssertionDeclareUserActivity` toutes les 10 s, comme Caffeine.
-- Souris : `CGEvent` `mouseMoved` posté sur le flux HID, puis retour à la position d'origine. Nécessite l'autorisation **Accessibilité** (Réglages Système › Confidentialité et sécurité › Accessibilité).
-- En pause quand l'écran est verrouillé, l'économiseur d'écran actif ou une autre session utilisateur au premier plan.
+- Souris : `CGEvent` `mouseMoved` posté sur le flux HID, puis retour à la position d'origine. Jamais pendant un glisser-déposer. Nécessite une autorisation (voir Compilation).
+- Quand l'écran est verrouillé ou éteint, l'économiseur d'écran actif ou une autre session utilisateur au premier plan : la souris ne bouge plus et l'écran peut s'éteindre, mais le Mac reste éveillé.
 - Notifications distribuées `com.fredou77.infusion.activation` / `.deactivation`.
 
 ## Compilation
@@ -39,6 +40,10 @@ Infusion est une app de barre des menus pour macOS 13 et plus, réécrite en Swi
 Ouvrir `Infusion.xcodeproj` dans Xcode 16 ou plus et choisir votre équipe dans *Signing & Capabilities*. Avec une signature stable, macOS garde l'autorisation de contrôle entre deux compilations.
 
 Sur macOS 27.3 et plus, l'autorisation de bouger la souris se donne dans Réglages Système › Confidentialité et sécurité › **Ignorer les protections du système et des apps** (avant 27.3 : **Accessibilité**).
+
+## Tests
+
+`swift test` vérifie le calcul des plages horaires. GitHub compile l'app et lance ces tests à chaque modification.
 
 ## Confidentialité
 

@@ -20,7 +20,7 @@ final class SettingsModel: ObservableObject {
 }
 
 @MainActor
-final class SettingsWindowController {
+final class SettingsWindowController: NSObject, NSWindowDelegate {
     private var window: NSWindow?
     private let model = SettingsModel()
 
@@ -33,11 +33,17 @@ final class SettingsWindowController {
             window.title = String(localized: "Infusion Settings")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
+            window.delegate = self
             window.center()
             self.window = window
         }
         AppActivation.bringToFront()
         window?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Lets go of the views, so that nothing keeps refreshing behind a closed window.
+    func windowWillClose(_ notification: Notification) {
+        window = nil
     }
 }
 
@@ -65,7 +71,8 @@ struct SettingsView: View {
 
 struct GeneralSettingsView: View {
     @ObservedObject private var prefs = Preferences.shared
-    @State private var launchAtLogin = LoginItem.isEnabled
+    @State private var launchAtLogin = LoginItem.isRegistered
+    @State private var loginError: String?
     @State private var loginNeedsApproval = LoginItem.requiresApproval
 
     var body: some View {
@@ -74,8 +81,8 @@ struct GeneralSettingsView: View {
                 Toggle("Open Infusion at login", isOn: Binding(
                     get: { launchAtLogin },
                     set: { newValue in
-                        launchAtLogin = LoginItem.setEnabled(newValue)
-                        loginNeedsApproval = LoginItem.requiresApproval
+                        loginError = LoginItem.setEnabled(newValue)
+                        refreshLoginItem()
                     }
                 ))
                 if loginNeedsApproval {
@@ -86,6 +93,11 @@ struct GeneralSettingsView: View {
                         Spacer()
                         Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }
                     }
+                }
+                if let loginError {
+                    Text(verbatim: loginError)
+                        .font(.callout)
+                        .foregroundStyle(.red)
                 }
                 Toggle("Turn Infusion on when it opens", isOn: $prefs.activateOnLaunch)
             }
@@ -100,6 +112,9 @@ struct GeneralSettingsView: View {
                     Text("Let the display turn off")
                     Text("The Mac stays awake but the screen can go dark.")
                 }
+                if prefs.allowDisplaySleep && prefs.jiggleEnabled {
+                    MouseKeepsDisplayOnNote()
+                }
             }
 
             Section {
@@ -110,10 +125,25 @@ struct GeneralSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .onAppear {
-            launchAtLogin = LoginItem.isEnabled
-            loginNeedsApproval = LoginItem.requiresApproval
+        .onAppear(perform: refreshLoginItem)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            refreshLoginItem() // back from System Settings
         }
+    }
+
+    private func refreshLoginItem() {
+        launchAtLogin = LoginItem.isRegistered
+        loginNeedsApproval = LoginItem.requiresApproval
+    }
+}
+
+/// Shown when "Let the display turn off" and "Move the mouse" are both on.
+struct MouseKeepsDisplayOnNote: View {
+    var body: some View {
+        Label("Moving the mouse also keeps the display on. To let the screen go dark, turn off the mouse movement.", systemImage: "exclamationmark.triangle")
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -130,6 +160,9 @@ struct MouseSettingsView: View {
                 Toggle(isOn: $prefs.jiggleEnabled) {
                     Text("Move the mouse while Infusion is on")
                     Text("A tiny movement, out and straight back, so Teams, Slack or a remote session don't mark you as away.")
+                }
+                if prefs.allowDisplaySleep && prefs.jiggleEnabled {
+                    MouseKeepsDisplayOnNote()
                 }
             }
 
@@ -356,12 +389,12 @@ struct WeekdayPicker: View {
 // MARK: - Login item
 
 enum LoginItem {
-    static var isEnabled: Bool { SMAppService.mainApp.status == .enabled }
+    /// On, or on and waiting for the user's approval.
+    static var isRegistered: Bool { SMAppService.mainApp.status == .enabled || requiresApproval }
     static var requiresApproval: Bool { SMAppService.mainApp.status == .requiresApproval }
 
-    /// Returns whether the login item is enabled afterwards.
-    @discardableResult
-    static func setEnabled(_ enabled: Bool) -> Bool {
+    /// Returns an error message if macOS refused the change.
+    static func setEnabled(_ enabled: Bool) -> String? {
         do {
             if enabled {
                 try SMAppService.mainApp.register()
@@ -369,8 +402,10 @@ enum LoginItem {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            NSLog("Infusion: login item change failed: \(error.localizedDescription)")
+            // Registering also throws when approval is pending, which has its own message.
+            if enabled && requiresApproval { return nil }
+            return error.localizedDescription
         }
-        return isEnabled
+        return nil
     }
 }

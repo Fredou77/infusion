@@ -4,12 +4,12 @@
 //
 //  Posts a tiny synthetic mouse movement (out and straight back) so that apps
 //  watching for user presence (Teams, Slack, remote desktops…) don't go "away".
-//  Posting events requires the Accessibility permission.
+//  Posting events requires a permission: System & App Protection Override on
+//  macOS 27.3 or later, Accessibility before.
 //
 
 import AppKit
 import CoreGraphics
-import IOKit
 
 @MainActor
 final class MouseJiggler: NSObject {
@@ -43,10 +43,14 @@ final class MouseJiggler: NSObject {
 
     @objc private func tick() {
         guard !isPaused, PostEventPermission.isGranted else { return }
+        // Never in the middle of a drag.
+        let buttons: [CGMouseButton] = [.left, .right, .center]
+        guard !buttons.contains(where: { CGEventSource.buttonState(.combinedSessionState, button: $0) }) else { return }
         if onlyWhenIdle {
             guard Self.systemIdleTime >= interval else { return }
         } else {
-            guard Date().timeIntervalSince(lastJiggle) >= interval else { return }
+            // Someone using the Mac right now doesn't need it: wait for a short rest.
+            guard Date().timeIntervalSince(lastJiggle) >= interval, Self.systemIdleTime >= 1 else { return }
         }
         jiggle()
     }
@@ -58,34 +62,21 @@ final class MouseJiggler: NSObject {
         direction = -direction
         let source = CGEventSource(stateID: .hidSystemState)
         Self.postMove(to: CGPoint(x: origin.x + step, y: origin.y + (amount == nil ? 0 : step / 2)), source: source)
-        usleep(amount == nil ? 30_000 : 150_000)
-        Self.postMove(to: origin, source: source)
         lastJiggle = Date()
+        DispatchQueue.main.asyncAfter(deadline: .now() + (amount == nil ? 0.03 : 0.15)) {
+            // If the pointer is further than we sent it, the user moved it: leave it there.
+            guard let current = CGEvent(source: nil)?.location,
+                  hypot(current.x - origin.x, current.y - origin.y) <= abs(step) * 1.2 + 1
+            else { return }
+            Self.postMove(to: origin, source: source)
+        }
     }
 
     /// Seconds since the last keyboard or mouse event in this login session.
     static var systemIdleTime: TimeInterval {
         // kCGAnyInputEventType (~0) is not a named case but C-imported enums accept any raw value.
-        if let anyInput = CGEventType(rawValue: ~0) {
-            return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput)
-        }
-        return hidIdleTime
-    }
-
-    /// Same information read from IOHIDSystem (nanoseconds since the last input event).
-    private static var hidIdleTime: TimeInterval {
-        var iterator: io_iterator_t = 0
-        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOHIDSystem"), &iterator) == KERN_SUCCESS else { return 0 }
-        defer { IOObjectRelease(iterator) }
-        let entry = IOIteratorNext(iterator)
-        guard entry != 0 else { return 0 }
-        defer { IOObjectRelease(entry) }
-        var properties: Unmanaged<CFMutableDictionary>?
-        guard IORegistryEntryCreateCFProperties(entry, &properties, kCFAllocatorDefault, 0) == KERN_SUCCESS,
-              let dictionary = properties?.takeRetainedValue() as? [String: Any],
-              let nanoseconds = dictionary["HIDIdleTime"] as? NSNumber
-        else { return 0 }
-        return TimeInterval(nanoseconds.uint64Value) / 1_000_000_000
+        guard let anyInput = CGEventType(rawValue: ~0) else { return 0 }
+        return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput)
     }
 
     private nonisolated static func postMove(to point: CGPoint, source: CGEventSource?) {
@@ -99,7 +90,8 @@ enum PostEventPermission {
 
     static var isGranted: Bool { CGPreflightPostEventAccess() }
 
-    /// First time: shows the system prompt. Afterwards: opens Privacy & Security › Accessibility.
+    /// First time: shows the system prompt. Afterwards: opens the matching Privacy & Security pane
+    /// (macOS 27.3 redirects the Accessibility link to System & App Protection Override).
     static func request() {
         guard !isGranted else { return }
         let defaults = UserDefaults.standard

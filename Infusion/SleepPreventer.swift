@@ -20,19 +20,18 @@ final class SleepPreventer {
 
     func start(allowDisplaySleep: Bool) {
         if isRunning && allowDisplaySleep == allowsDisplaySleep { return }
-        stop()
-        allowsDisplaySleep = allowDisplaySleep
-
         let type = allowDisplaySleep
             ? kIOPMAssertionTypePreventUserIdleSystemSleep
             : kIOPMAssertionTypePreventUserIdleDisplaySleep
         var id: IOPMAssertionID = 0
         let result = IOPMAssertionCreateWithName(type as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn), reason, &id)
-        if result == kIOReturnSuccess {
-            idleAssertionID = id
-        } else {
+        guard result == kIOReturnSuccess else {
             NSLog("Infusion: could not create the idle-sleep assertion (\(result))")
+            return
         }
+        stop() // the new assertion already holds, so the Mac is never left without one
+        idleAssertionID = id
+        allowsDisplaySleep = allowDisplaySleep
         declareUserActivity()
     }
 
