@@ -36,6 +36,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.delegate = self
+            window.setContentSize(hosting.view.fittingSize) // SwiftUI sizes it later, too late for centering
             window.center()
             self.window = window
         }

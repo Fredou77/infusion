@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let defaults = UserDefaults.standard
         if let tab = defaults.string(forKey: "ScreenshotTab") {
             settingsWindow.show(tab: tab == "schedule" ? .schedule : .general)
+            NSApp.activate(ignoringOtherApps: true)
         }
         if defaults.bool(forKey: "ScreenshotMenu") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
