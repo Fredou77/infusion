@@ -6,7 +6,11 @@ permissions:
   contents: write
 jobs:
   shots:
-    runs-on: macos-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-15]
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -28,4 +32,4 @@ jobs:
           ls -la out
           git checkout --orphan shots-out && git rm -rfq --cached . && git add -f out
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm shots
-          git push -qf origin shots-out
+          git push -qf origin shots-out:shots-${{ matrix.os }}
