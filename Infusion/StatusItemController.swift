@@ -46,8 +46,12 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         guard let button = statusItem.button else { return }
         let symbol: String
         if controller.isActive {
+#if MOUSE
             let jiggling = controller.prefs.jiggleEnabled && PostEventPermission.isGranted
             symbol = jiggling ? "cup.and.heat.waves.fill" : "cup.and.saucer.fill"
+#else
+            symbol = "cup.and.saucer.fill"
+#endif
         } else {
             symbol = "cup.and.saucer"
         }
@@ -78,7 +82,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         }
     }
 
-    private func showMenu() {
+    func showMenu() {
         statusItem.menu = buildMenu()
         statusItem.button?.performClick(nil)
     }
@@ -119,12 +123,14 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(durationItem)
         menu.addItem(.separator())
 
+#if MOUSE
         let jiggle = makeItem(String(localized: "Move the Mouse"), action: #selector(toggleJiggle))
         jiggle.state = controller.prefs.jiggleEnabled ? .on : .off
         if controller.prefs.jiggleEnabled && !PostEventPermission.isGranted {
             jiggle.title = String(localized: "Move the Mouse (permission needed)")
         }
         menu.addItem(jiggle)
+#endif
 
         let schedule = makeItem(String(localized: "Follow Schedule"), action: #selector(toggleSchedule))
         schedule.state = controller.prefs.scheduleEnabled ? .on : .off
@@ -158,6 +164,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         controller.activate(minutes: sender.tag)
     }
 
+#if MOUSE
     @objc private func toggleJiggle() {
         let prefs = controller.prefs
         if prefs.jiggleEnabled && !PostEventPermission.isGranted {
@@ -171,6 +178,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             PostEventPermission.request()
         }
     }
+#endif
 
     @objc private func toggleSchedule() {
         let prefs = controller.prefs

@@ -1,11 +1,21 @@
 # Infusion
 
-Garde votre Mac éveillé, bouge la souris et suit vos horaires.
+Garde votre Mac éveillé et suit vos horaires.
 
-Infusion est une app de barre des menus pour macOS 13 et plus, réécrite en Swift à partir de [Caffeine](https://github.com/domzilla/Caffeine). Elle ajoute deux fonctions :
+Infusion est une app de barre des menus pour macOS 13 et plus, réécrite en Swift à partir de [Caffeine](https://github.com/domzilla/Caffeine). Elle ajoute deux fonctions (la première dans Infusion Plus seulement) :
 
 - **Bouger la souris** : un mouvement minuscule, aller-retour, quand vous êtes inactif, pour que Teams, Slack ou une session à distance ne vous indiquent pas comme absent.
 - **Programmation** : des plages horaires (par ex. 9 h → 18 h, du lundi au vendredi) pendant lesquelles Infusion s'active toute seule.
+
+## Deux versions
+
+| | Infusion | Infusion Plus |
+| --- | --- | --- |
+| Distribution | Mac App Store | GitHub, [Releases](https://github.com/Fredou77/infusion/releases) |
+| Garder le Mac éveillé, minuteries, programmation | oui | oui |
+| Bouger la souris | non | oui |
+
+Apple n'autorise pas, sur le Mac App Store, l'usage de l'autorisation Accessibilité pour bouger la souris. Les deux versions partagent le même code : la partie souris est entre `#if MOUSE`, activé par la cible *Infusion Plus*.
 
 ## Utilisation
 
@@ -17,7 +27,7 @@ Infusion est une app de barre des menus pour macOS 13 et plus, réécrite en Swi
 | Onglet | Options |
 | --- | --- |
 | Général | ouverture à la connexion, activation au lancement, durée d'un clic, laisser l'écran s'éteindre |
-| Souris | activer, délai (15 s → 4 min), amplitude (1 à 20 px), seulement quand vous êtes absent, autorisation, test |
+| Souris (Plus) | activer, délai (15 s → 4 min), amplitude (1 à 20 px), seulement quand vous êtes absent, autorisation, test |
 | Programmation | activer, plages multiples (heure de début, de fin, jours), plages de nuit (22 h → 6 h) |
 
 ### Règles de la programmation
@@ -31,13 +41,13 @@ Infusion est une app de barre des menus pour macOS 13 et plus, réécrite en Swi
 ## Fonctionnement
 
 - Éveil : assertion IOKit `PreventUserIdleDisplaySleep` (ou `PreventUserIdleSystemSleep` si l'écran peut s'éteindre) et `IOPMAssertionDeclareUserActivity` toutes les 10 s, comme Caffeine.
-- Souris : `CGEvent` `mouseMoved` posté sur le flux HID, puis retour à la position d'origine. Jamais pendant un glisser-déposer. Nécessite une autorisation (voir Compilation).
+- Souris (Plus) : `CGEvent` `mouseMoved` posté sur le flux HID, puis retour à la position d'origine. Jamais pendant un glisser-déposer. Nécessite une autorisation (voir Compilation).
 - Quand l'écran est verrouillé ou éteint, l'économiseur d'écran actif ou une autre session utilisateur au premier plan : la souris ne bouge plus et l'écran peut s'éteindre, mais le Mac reste éveillé.
 - Notifications distribuées `com.fredou77.infusion.activation` / `.deactivation`.
 
 ## Compilation
 
-Ouvrir `Infusion.xcodeproj` dans Xcode 16 ou plus et choisir votre équipe dans *Signing & Capabilities*. Avec une signature stable, macOS garde l'autorisation de contrôle entre deux compilations.
+Ouvrir `Infusion.xcodeproj` dans Xcode 16 ou plus, choisir le schéma *Infusion* ou *Infusion Plus*, puis votre équipe dans *Signing & Capabilities*. Avec une signature stable, macOS garde l'autorisation de contrôle entre deux compilations.
 
 Sur macOS 27.3 et plus, l'autorisation de bouger la souris se donne dans Réglages Système › Confidentialité et sécurité › **Ignorer les protections du système et des apps** (avant 27.3 : **Accessibilité**).
 

@@ -10,7 +10,9 @@ import SwiftUI
 
 enum SettingsTab: Hashable {
     case general
+#if MOUSE
     case mouse
+#endif
     case schedule
 }
 
@@ -55,9 +57,11 @@ struct SettingsView: View {
             GeneralSettingsView()
                 .tabItem { Label("General", systemImage: "gearshape") }
                 .tag(SettingsTab.general)
+#if MOUSE
             MouseSettingsView()
                 .tabItem { Label("Mouse", systemImage: "cursorarrow.motionlines") }
                 .tag(SettingsTab.mouse)
+#endif
             ScheduleSettingsView()
                 .tabItem { Label("Schedule", systemImage: "calendar.badge.clock") }
                 .tag(SettingsTab.schedule)
@@ -112,13 +116,15 @@ struct GeneralSettingsView: View {
                     Text("Let the display turn off")
                     Text("The Mac stays awake but the screen can go dark.")
                 }
+#if MOUSE
                 if prefs.allowDisplaySleep && prefs.jiggleEnabled {
                     MouseKeepsDisplayOnNote()
                 }
+#endif
             }
 
             Section {
-                Text("Click the cup in the menu bar to turn Infusion on or off. Right-click it (or Control-click) for durations, mouse movement and the schedule.")
+                clickHelp
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -131,12 +137,21 @@ struct GeneralSettingsView: View {
         }
     }
 
+    private var clickHelp: Text {
+#if MOUSE
+        Text("Click the cup in the menu bar to turn Infusion on or off. Right-click it (or Control-click) for durations, mouse movement and the schedule.")
+#else
+        Text("Click the cup in the menu bar to turn Infusion on or off. Right-click it (or Control-click) for durations and the schedule.")
+#endif
+    }
+
     private func refreshLoginItem() {
         launchAtLogin = LoginItem.isRegistered
         loginNeedsApproval = LoginItem.requiresApproval
     }
 }
 
+#if MOUSE
 /// Shown when "Let the display turn off" and "Move the mouse" are both on.
 struct MouseKeepsDisplayOnNote: View {
     var body: some View {
@@ -223,6 +238,7 @@ struct MouseSettingsView: View {
         .onReceive(refresh) { _ in permissionGranted = PostEventPermission.isGranted }
     }
 }
+#endif
 
 // MARK: - Schedule
 

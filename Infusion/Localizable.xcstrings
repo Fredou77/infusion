@@ -81,6 +81,16 @@
         }
       }
     },
+    "Click the cup in the menu bar to turn Infusion on or off. Right-click it (or Control-click) for durations and the schedule.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur la tasse dans la barre des menus pour activer ou désactiver Infusion. Clic droit (ou Contrôle-clic) pour les durées et la programmation."
+          }
+        }
+      }
+    },
     "Click the cup in the menu bar to turn Infusion on or off. Right-click it (or Control-click) for durations, mouse movement and the schedule.": {
       "localizations": {
         "fr": {
@@ -221,12 +231,12 @@
         }
       }
     },
-    "Infusion is on (mouse and display paused)": {
+    "Infusion is on (display paused)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Infusion est active (souris et écran en pause)"
+            "value": "Infusion est active (écran en pause)"
           }
         }
       }
@@ -277,6 +287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Infusion s'active au début d'une plage et se désactive à la fin."
+          }
+        }
+      }
+    },
+    "Keeps your Mac awake and follows your schedule.\n\nBased on Caffeine by Tomas Franzén and IntelliScape Solutions, released under the MIT License.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde votre Mac éveillé et suit vos horaires.\n\nBasée sur Caffeine de Tomas Franzén et IntelliScape Solutions, publiée sous licence MIT."
           }
         }
       }

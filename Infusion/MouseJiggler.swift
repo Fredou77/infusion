@@ -7,7 +7,10 @@
 //  Posting events requires a permission: System & App Protection Override on
 //  macOS 27.3 or later, Accessibility before.
 //
+//  Only in Infusion Plus: the Mac App Store does not allow this use of the permission.
+//
 
+#if MOUSE
 import AppKit
 import CoreGraphics
 
@@ -109,3 +112,4 @@ enum PostEventPermission {
         }
     }
 }
+#endif

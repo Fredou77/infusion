@@ -26,7 +26,9 @@ final class InfusionController: NSObject, ObservableObject {
 
     let prefs = Preferences.shared
     private let sleepPreventer = SleepPreventer()
+#if MOUSE
     let jiggler = MouseJiggler()
+#endif
 
     private var heartbeatTimer: Timer?
     private var expiryTimer: Timer?
@@ -122,14 +124,18 @@ final class InfusionController: NSObject, ObservableObject {
         timer.tolerance = 1
         RunLoop.main.add(timer, forMode: .common)
         heartbeatTimer = timer
+#if MOUSE
         updateJiggler()
+#endif
     }
 
     private func stopEngines() {
         heartbeatTimer?.invalidate()
         heartbeatTimer = nil
         sleepPreventer.stop()
+#if MOUSE
         jiggler.stop()
+#endif
     }
 
     @objc private func heartbeat() {
@@ -146,6 +152,7 @@ final class InfusionController: NSObject, ObservableObject {
         sleepPreventer.start(allowDisplaySleep: prefs.allowDisplaySleep || isSuspended)
     }
 
+#if MOUSE
     private func updateJiggler() {
         jiggler.interval = TimeInterval(prefs.jiggleIntervalSeconds)
         jiggler.distance = CGFloat(prefs.jiggleDistance)
@@ -157,10 +164,13 @@ final class InfusionController: NSObject, ObservableObject {
             jiggler.stop()
         }
     }
+#endif
 
     private func preferencesDidChange() {
         updateSleepPreventer()
+#if MOUSE
         updateJiggler()
+#endif
         evaluateSchedule()
     }
 
@@ -210,7 +220,7 @@ final class InfusionController: NSObject, ObservableObject {
     var statusDescription: String {
         guard isActive else { return String(localized: "Infusion is off") }
         if isSuspended {
-            return String(localized: "Infusion is on (mouse and display paused)")
+            return String(localized: "Infusion is on (display paused)")
         }
         switch source {
         case .timer:
@@ -284,7 +294,9 @@ final class InfusionController: NSObject, ObservableObject {
     /// session or a display that was turned off by hand.
     private func updateSuspension() {
         isSuspended = !sessionIsActive || screenIsLocked || screensaverIsRunning || displayIsAsleep
+#if MOUSE
         jiggler.isPaused = isSuspended
+#endif
         updateSleepPreventer()
     }
 

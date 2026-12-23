@@ -37,7 +37,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             prefs.hasLaunchedBefore = true
             settingsWindow.show(tab: .general)
         }
+#if DEBUG
+        prepareScreenshot()
+#endif
     }
+
+#if DEBUG
+    /// `-ScreenshotTab schedule` or `-ScreenshotMenu YES` on the command line, for the App Store pictures.
+    private func prepareScreenshot() {
+        let defaults = UserDefaults.standard
+        if let tab = defaults.string(forKey: "ScreenshotTab") {
+            settingsWindow.show(tab: tab == "schedule" ? .schedule : .general)
+        }
+        if defaults.bool(forKey: "ScreenshotMenu") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                self?.statusItemController?.showMenu()
+            }
+        }
+    }
+#endif
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         settingsWindow.show(tab: nil)
@@ -48,12 +66,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         InfusionController.shared.deactivate()
     }
 
+    private static var creditsText: String {
+#if MOUSE
+        String(localized: "Keeps your Mac awake, moves the mouse and follows your schedule.\n\nBased on Caffeine by Tomas Franzén and IntelliScape Solutions, released under the MIT License.")
+#else
+        String(localized: "Keeps your Mac awake and follows your schedule.\n\nBased on Caffeine by Tomas Franzén and IntelliScape Solutions, released under the MIT License.")
+#endif
+    }
+
     private func showAbout() {
         AppActivation.bringToFront()
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         let credits = NSAttributedString(
-            string: String(localized: "Keeps your Mac awake, moves the mouse and follows your schedule.\n\nBased on Caffeine by Tomas Franzén and IntelliScape Solutions, released under the MIT License."),
+            string: Self.creditsText,
             attributes: [
                 .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
                 .foregroundColor: NSColor.secondaryLabelColor,

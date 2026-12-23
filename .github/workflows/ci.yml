@@ -17,5 +17,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unit tests
         run: swift test
-      - name: Build the app
-        run: xcodebuild -project Infusion.xcodeproj -scheme Infusion -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Build Infusion (App Store) and Infusion Plus
+        run: |
+          for scheme in "Infusion" "Infusion Plus"; do
+            xcodebuild -project Infusion.xcodeproj -scheme "$scheme" -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          done
+      - name: The App Store version must not send mouse events
+        run: |
+          cd build/Build/Products/Release
+          nm -u "Infusion Plus.app/Contents/MacOS/Infusion Plus" | grep -E "CGEventPost|PostEventAccess"
+          if nm -u "Infusion.app/Contents/MacOS/Infusion" | grep -E "CGEvent|PostEventAccess"; then exit 1; fi
