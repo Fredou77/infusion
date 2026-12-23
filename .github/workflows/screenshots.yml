@@ -1,0 +1,31 @@
+name: Screenshots
+on:
+  push:
+    branches: [screenshots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          xcodebuild -project Infusion.xcodeproj -scheme Infusion -configuration Debug -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Manual build | tail -5
+          defaults write -g AppleInterfaceStyle Dark || true
+          mkdir -p out
+          APP=build/Build/Products/Debug/Infusion.app/Contents/MacOS/Infusion
+          shot() { # name lang locale args...
+            n=$1; l=$2; r=$3; shift 3
+            "$APP" -AppleLanguages "($l)" -AppleLocale "$r" -HasLaunchedBefore YES -ActivateOnLaunch YES "$@" >"out/$n.log" 2>&1 & pid=$!
+            sleep 6; screencapture -x "out/$n.png" || true; kill -9 $pid || true; sleep 1
+          }
+          for l in en fr; do
+            r=$([ $l = en ] && echo en_US || echo fr_FR)
+            shot $l-menu $l $r -ScreenshotMenu YES
+            shot $l-general $l $r -ScreenshotTab general
+            shot $l-schedule $l $r -ScreenshotTab schedule -ScheduleEnabled YES
+          done
+          ls -la out
+          git checkout --orphan shots-out && git rm -rfq --cached . && git add -f out
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm shots
+          git push -qf origin shots-out
